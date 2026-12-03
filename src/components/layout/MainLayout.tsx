@@ -1,33 +1,72 @@
-import { Outlet, Link } from 'react-router-dom';
-import { ShoppingBag } from 'lucide-react';
+import { useState } from 'react';
+import { Link, Outlet } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 
 export function MainLayout() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closeMenu = () => setMenuOpen(false);
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="bg-white border-b border-neutral-200 sticky top-0 z-50">
-        <nav className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 text-xl font-bold text-primary-500">
-            <ShoppingBag className="h-6 w-6" />
-            <span>Decathlon Smart Description</span>
+    <div className="app-shell">
+      <div className="announcement-bar">
+        <span>Le sport en mouvement</span>
+        <span>Des essentiels pour chaque aventure <span aria-hidden="true">↗</span></span>
+      </div>
+      <header className="site-header">
+        <nav className="site-nav" aria-label="Navigation principale">
+          <Link to="/" className="brand-lockup" aria-label="Decathlon, accueil" onClick={closeMenu}>
+            <span className="brand-mark" aria-hidden="true">D</span>
+            <span className="brand-wordmark">DECATHLON<span>LE SPORT POUR TOUS</span></span>
           </Link>
-          <div className="flex items-center gap-6">
-            <Link to="/" className="text-neutral-700 hover:text-primary-500 transition-colors">
-              Home
-            </Link>
-            <Link to="/about" className="text-neutral-700 hover:text-primary-500 transition-colors">
-              About
-            </Link>
+          <div className={`nav-links${menuOpen ? ' is-open' : ''}`} id="primary-menu">
+            <a href="/#catalog" onClick={closeMenu}>Explorer</a>
+            <a href="/#profile" onClick={closeMenu}>Votre pratique</a>
+            <a href="/#esprit" onClick={closeMenu}>Notre esprit</a>
+            <Link to="/about" onClick={closeMenu}>À propos</Link>
+            <a className="nav-cta" href="/#catalog" onClick={closeMenu}>
+              Trouver mon essentiel <span aria-hidden="true">↗</span>
+            </a>
           </div>
+          <button
+            className="menu-toggle"
+            type="button"
+            aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={menuOpen}
+            aria-controls="primary-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </nav>
       </header>
 
-      <main className="flex-1">
+      <div className="page-content">
         <Outlet />
-      </main>
+      </div>
 
-      <footer className="bg-neutral-900 text-neutral-300 py-8">
-        <div className="container mx-auto px-4 text-center">
-          <p>Nuit de l&apos;Info 2026 - Decathlon Smart Description</p>
+      <footer className="site-footer">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <Link to="/" className="brand-lockup" aria-label="Decathlon, accueil">
+              <span className="brand-mark" aria-hidden="true">D</span>
+              <span className="brand-wordmark">DECATHLON<span>LE SPORT POUR TOUS</span></span>
+            </Link>
+            <p>Le bon équipement pour vivre le sport à votre façon.</p>
+          </div>
+          <div className="footer-links">
+            <span>À découvrir</span>
+            <a href="/#catalog">La sélection</a>
+            <a href="/#profile">Votre pratique</a>
+            <Link to="/about">À propos du projet</Link>
+          </div>
+          <a className="back-to-top" href="#root" aria-label="Retour en haut de page">
+            Retour en haut <span aria-hidden="true">↑</span>
+          </a>
+        </div>
+        <div className="footer-bottom">
+          <span>© 2026 — Decathlon Smart Description</span>
+          <span>Fait pour celles et ceux qui bougent.</span>
         </div>
       </footer>
     </div>

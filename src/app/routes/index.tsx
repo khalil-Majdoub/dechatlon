@@ -1,11 +1,12 @@
 import { Routes, Route } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ProductExperience } from '@/features/product/components/ProductExperience';
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<MainLayout />}>
-        <Route index element={<HomePage />} />
+        <Route index element={<ProductExperience />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
@@ -13,33 +14,24 @@ export function AppRoutes() {
   );
 }
 
-function HomePage() {
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold mb-4">Decathlon Smart Description</h1>
-      <p className="text-neutral-600">
-        Welcome to the Nuit de l&apos;Info 2026 project
-      </p>
-    </div>
-  );
-}
-
 function AboutPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold mb-4">About</h1>
-      <p className="text-neutral-600">
-        This is the about page for our project.
-      </p>
+    <div className="about-page section-shell">
+      <span className="eyebrow">L’idée derrière la sélection</span>
+      <h1>Le sport, à votre façon.</h1>
+      <p>Decathlon Smart Description vous aide à découvrir des équipements adaptés à votre pratique, avec des informations claires sur leur conception et leur durée de vie.</p>
+      <a className="hero-cta" href="/#catalog">Découvrir la sélection <span aria-hidden="true">↗</span></a>
     </div>
   );
 }
 
 function NotFoundPage() {
   return (
-    <div className="container mx-auto px-4 py-8 text-center">
-      <h1 className="text-6xl font-bold mb-4">404</h1>
-      <p className="text-neutral-600">Page not found</p>
+    <div className="not-found-page section-shell">
+      <span className="eyebrow">Oups, hors-piste</span>
+      <h1>404</h1>
+      <p>Cette page n’existe pas (encore).</p>
+      <a className="hero-cta" href="/">Retour à l’accueil <span aria-hidden="true">↗</span></a>
     </div>
   );
 }

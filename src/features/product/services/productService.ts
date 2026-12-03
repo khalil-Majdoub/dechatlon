@@ -1,8 +1,7 @@
-import { supabase } from '@/lib/supabase/client';
 import { FALLBACK_PRODUCTS, isSupabaseConfigured } from '@/lib/fallback-data';
 import type { Database } from '@/lib/supabase/types';
 
-type ProductWithDetails = Database['public']['Tables']['products']['Row'] & {
+export type ProductWithDetails = Database['public']['Tables']['products']['Row'] & {
   variants?: Database['public']['Tables']['product_variants']['Row'][];
   sustainability?: Database['public']['Tables']['sustainability_information']['Row'] | null;
   smart_descriptions?: Database['public']['Tables']['product_descriptions']['Row'][];
@@ -11,9 +10,10 @@ type ProductWithDetails = Database['public']['Tables']['products']['Row'] & {
 export async function getProducts(): Promise<ProductWithDetails[]> {
   if (!isSupabaseConfigured()) {
     console.warn('Supabase not configured. Using fallback data.');
-    return FALLBACK_PRODUCTS as ProductWithDetails[];
+    return FALLBACK_PRODUCTS;
   }
 
+  const { supabase } = await import('@/lib/supabase/client');
   const { data, error } = await supabase
     .from('products')
     .select(`
@@ -30,9 +30,10 @@ export async function getProducts(): Promise<ProductWithDetails[]> {
 
 export async function getProductBySlug(slug: string): Promise<ProductWithDetails | null> {
   if (!isSupabaseConfigured()) {
-    return (FALLBACK_PRODUCTS.find(p => p.slug === slug) as ProductWithDetails) || null;
+    return FALLBACK_PRODUCTS.find((product) => product.slug === slug) || null;
   }
 
+  const { supabase } = await import('@/lib/supabase/client');
   const { data, error } = await supabase
     .from('products')
     .select(`
