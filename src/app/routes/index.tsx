@@ -18,7 +18,7 @@ function HomePage() {
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-4xl font-bold mb-4">Decathlon Smart Description</h1>
       <p className="text-neutral-600">
-        Welcome to the Nuit de l'Info 2026 project
+        Welcome to the Nuit de l&apos;Info 2026 project
       </p>
     </div>
   );

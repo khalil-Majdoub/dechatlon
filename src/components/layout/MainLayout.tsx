@@ -27,7 +27,7 @@ export function MainLayout() {
 
       <footer className="bg-neutral-900 text-neutral-300 py-8">
         <div className="container mx-auto px-4 text-center">
-          <p>Nuit de l'Info 2026 - Decathlon Smart Description</p>
+          <p>Nuit de l&apos;Info 2026 - Decathlon Smart Description</p>
         </div>
       </footer>
     </div>
