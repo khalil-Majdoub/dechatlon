@@ -5,15 +5,21 @@ import {
   Recycle,
   ShieldCheck,
 } from 'lucide-react';
+import type { Era } from '../data/timeline';
 import type { MuseumProduct } from './museumProducts';
 import { EverydayPanel } from './EverydayPanel';
+import { EraPanel } from './EraPanel';
 import { TechnicalPanel } from './TechnicalPanel';
 
 interface ProductPanelProps {
   product: MuseumProduct;
   relatedProducts: MuseumProduct[];
+  eras: Era[];
+  era: Era;
+  previousEra: Era | null;
   simpleMode: boolean;
   onSimpleModeChange: (enabled: boolean) => void;
+  onStartKeynote: () => void;
   onSelectProduct: (id: string) => void;
 }
 
@@ -34,8 +40,12 @@ function getDiscount(price: number, initialPrice: number | null): number | null 
 export function ProductPanel({
   product,
   relatedProducts,
+  eras,
+  era,
+  previousEra,
   simpleMode,
   onSimpleModeChange,
+  onStartKeynote,
   onSelectProduct,
 }: ProductPanelProps) {
   const [selectedSize, setSelectedSize] = useState<SizeChoice>('all');
@@ -92,14 +102,19 @@ export function ProductPanel({
     <article className={`product-panel${simpleMode ? ' is-simple' : ''}`}>
       <div className="product-panel-tools">
         <span className="product-room">{product.room}</span>
-        <button
-          className="simple-mode-toggle"
-          type="button"
-          aria-pressed={simpleMode}
-          onClick={() => onSimpleModeChange(!simpleMode)}
-        >
-          {simpleMode ? 'Quitter la lecture simplifiée' : 'Lecture simplifiée'}
-        </button>
+        <div className="product-panel-actions">
+          <button className="keynote-launch-trigger" type="button" onClick={onStartKeynote}>
+            Voir le lancement 2046
+          </button>
+          <button
+            className="simple-mode-toggle"
+            type="button"
+            aria-pressed={simpleMode}
+            onClick={() => onSimpleModeChange(!simpleMode)}
+          >
+            {simpleMode ? 'Quitter la lecture simplifiée' : 'Lecture simplifiée'}
+          </button>
+        </div>
       </div>
 
       <nav className="product-breadcrumb" aria-label="Fil d’Ariane du produit">
@@ -125,6 +140,13 @@ export function ProductPanel({
       {simpleMode ? (
         <div className="simple-reading-content">
           <p>{product.designedFor}</p>
+          <EraPanel
+            product={product}
+            eras={eras}
+            era={era}
+            previousEra={previousEra}
+            simpleMode
+          />
           <SizeSelector
             product={product}
             selectedSize={selectedSize}
@@ -141,6 +163,13 @@ export function ProductPanel({
         </div>
       ) : (
         <>
+          <EraPanel
+            product={product}
+            eras={eras}
+            era={era}
+            previousEra={previousEra}
+            simpleMode={false}
+          />
           <SizeSelector
             product={product}
             selectedSize={selectedSize}

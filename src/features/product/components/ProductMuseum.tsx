@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { getProductTimeline } from '../data/timeline';
+import { TimeMachine } from './TimeMachine';
 import { MUSEUM_PRODUCTS } from './museumProducts';
 import { ProductPanel } from './ProductPanel';
 import './museum.css';
@@ -8,13 +10,31 @@ const MuseumStage = lazy(() =>
   import('./MuseumStage').then(({ MuseumStage: Stage }) => ({ default: Stage }))
 );
 
+const LazyKeynoteMode = lazy(() =>
+  import('./keynote/KeynoteMode').then(({ KeynoteMode: Mode }) => ({ default: Mode }))
+);
+
 export function ProductMuseum() {
   const [selectedId, setSelectedId] = useState(MUSEUM_PRODUCTS[0].id);
   const [simpleMode, setSimpleMode] = useState(false);
+  const [keynoteMode, setKeynoteMode] = useState(false);
+  const [timelineSelection, setTimelineSelection] = useState({
+    productId: MUSEUM_PRODUCTS[0].id,
+    index: 2,
+  });
   const product = MUSEUM_PRODUCTS.find((item) => item.id === selectedId) ?? MUSEUM_PRODUCTS[0];
-  const style = { '--spot': product.accent } as CSSProperties;
+  const eras = getProductTimeline(product.id);
+  const eraIndex = timelineSelection.productId === product.id
+    ? Math.min(timelineSelection.index, eras.length - 1)
+    : 2;
+  const era = eras[eraIndex];
+  const previousEra = eraIndex > 0 ? eras[eraIndex - 1] : null;
+  const style = { '--spot': era.accent } as CSSProperties;
   const productIndex = MUSEUM_PRODUCTS.findIndex((item) => item.id === product.id);
   const relatedProducts = MUSEUM_PRODUCTS.filter((item) => item.id !== product.id);
+  const selectEra = (index: number) => {
+    setTimelineSelection({ productId: product.id, index });
+  };
 
   return (
     <main className="museum-page" style={style}>
@@ -24,36 +44,60 @@ export function ProductMuseum() {
         <p>Des objets conçus pour le mouvement. À observer sous tous les angles.</p>
       </header>
 
-      <section className={`museum-hall${simpleMode ? ' is-simple' : ''}`} id="hall" aria-label="Exposition interactive">
-        {!simpleMode && (
-          <div className="museum-gallery">
-            <div className="museum-room-label">
-              <span>PIÈCE {String(productIndex + 1).padStart(2, '0')}</span>
-              <span>{product.room.toUpperCase()}</span>
-            </div>
-            <div className="museum-stage-wrap" key={product.id}>
-              <div className="museum-light-cone" aria-hidden="true" />
-              <Suspense fallback={<div className="museum-scene-loading" aria-hidden="true"><span /></div>}>
-                <MuseumStage
-                  accent={product.accent}
-                  images={product.images}
-                  label={product.name}
-                />
-              </Suspense>
-              <div className="museum-floor-ring" aria-hidden="true" />
-            </div>
-          </div>
-        )}
+      {keynoteMode ? (
+        <Suspense fallback={<div className="keynote-loading" role="status">Préparation du lancement…</div>}>
+          <LazyKeynoteMode
+            key={product.id}
+            product={product}
+            onExit={() => setKeynoteMode(false)}
+          />
+        </Suspense>
+      ) : (
+        <>
+          <section className={`museum-hall${simpleMode ? ' is-simple' : ''}`} id="hall" aria-label="Exposition interactive">
+            {!simpleMode && (
+              <div className="museum-gallery">
+                <div className="museum-room-label">
+                  <span>PIÈCE {String(productIndex + 1).padStart(2, '0')}</span>
+                  <span>{product.room.toUpperCase()}</span>
+                </div>
+                <div className="museum-stage-wrap" key={product.id}>
+                  <div className="museum-light-cone" aria-hidden="true" />
+                  <Suspense fallback={<div className="museum-scene-loading" aria-hidden="true"><span /></div>}>
+                    <MuseumStage
+                      accent={era.accent}
+                      era={era}
+                      kind={product.kind}
+                      images={product.images}
+                      label={product.name}
+                    />
+                  </Suspense>
+                  <div className="museum-floor-ring" aria-hidden="true" />
+                </div>
+              </div>
+            )}
 
-        <ProductPanel
-          key={product.id}
-          product={product}
-          relatedProducts={relatedProducts}
-          simpleMode={simpleMode}
-          onSimpleModeChange={setSimpleMode}
-          onSelectProduct={setSelectedId}
-        />
-      </section>
+            <ProductPanel
+              key={product.id}
+              product={product}
+              relatedProducts={relatedProducts}
+              eras={eras}
+              era={era}
+              previousEra={previousEra}
+              simpleMode={simpleMode}
+              onSimpleModeChange={setSimpleMode}
+              onStartKeynote={() => setKeynoteMode(true)}
+              onSelectProduct={setSelectedId}
+            />
+          </section>
+
+          <TimeMachine
+            eras={eras}
+            currentIndex={eraIndex}
+            onSelect={selectEra}
+          />
+        </>
+      )}
 
       <nav className="museum-selection" id="catalog" aria-label="Choisir une pièce">
         <div className="selection-heading">

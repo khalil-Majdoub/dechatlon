@@ -6,6 +6,7 @@ export interface ProductSize {
   initialPrice: number | null;
   unitPrice: number | null;
   available: boolean;
+  weightGrams: number | null;
 }
 
 export interface ProductColor {
@@ -102,6 +103,16 @@ function formatWeight(value: unknown): string | null {
     : `${amount} ${unit}`;
 }
 
+function weightInGrams(value: unknown): number | null {
+  const weight = asRecord(value);
+  const amount = asNumber(weight.value);
+  if (amount === null) return null;
+  const unit = asString(weight.unitText).toLocaleLowerCase('fr');
+  if (unit === 'kg') return Math.round(amount * 1000);
+  if (unit === 'g') return Math.round(amount);
+  return null;
+}
+
 function inferKind(categoryPath: string[], productNature: string): ProductKind {
   const category = [...categoryPath, productNature].join(' ').toLocaleLowerCase('fr');
   if (category.includes('chaussette')) return 'everyday';
@@ -182,6 +193,7 @@ export function toProduct(json: unknown): Product {
         initialPrice: getInitialPrice(sku),
         unitPrice: asNumber(sku.pricePerUnit) ?? (quantity > 0 ? price / quantity : null),
         available: getAvailable(sku),
+        weightGrams: weightInGrams(sku.weight),
       };
     })
     .filter((size): size is ProductSize => size !== null);
