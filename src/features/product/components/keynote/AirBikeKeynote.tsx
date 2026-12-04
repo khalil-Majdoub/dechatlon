@@ -37,6 +37,22 @@ export function AirBikeKeynote({
   const reducedMotion = usePrefersReducedMotion();
   const [mode, setMode] = useState<BikeDriveModeId>('ground');
   const [isAirborne, setIsAirborne] = useState(false);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const takeOffTimer = window.setTimeout(() => {
+      setMode('air');
+      setIsAirborne(true);
+    }, 600);
+    const landTimer = window.setTimeout(() => {
+      setIsAirborne(false);
+      setMode('ground');
+    }, 4600);
+    return () => {
+      window.clearTimeout(takeOffTimer);
+      window.clearTimeout(landTimer);
+    };
+  }, [reducedMotion]);
   const [configuration, setConfiguration] = useState<KeynoteConfiguration>({
     tint: '#76cbea',
     price: basePrice,

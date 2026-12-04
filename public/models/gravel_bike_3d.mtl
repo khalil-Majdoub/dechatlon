@@ -1,0 +1,20 @@
+newmtl FrameBeige
+Kd 0.871 0.804 0.733
+Ks 0.2 0.2 0.2
+Ns 50.0
+
+newmtl CarbonBlack
+Kd 0.120 0.120 0.130
+Ks 0.2 0.2 0.2
+Ns 50.0
+
+newmtl TireRubber
+Kd 0.220 0.180 0.150
+Ks 0.2 0.2 0.2
+Ns 50.0
+
+newmtl MetalSilver
+Kd 0.750 0.760 0.780
+Ks 0.2 0.2 0.2
+Ns 50.0
+

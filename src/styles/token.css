@@ -1,5 +1,4 @@
 :root {
-    /* Colors - Decathlon Brand */
     --color-primary-50: #e6f2ff;
     --color-primary-100: #b3d9ff;
     --color-primary-500: #0082c3;
@@ -21,8 +20,16 @@
     --color-neutral-700: #404040;
     --color-neutral-800: #262626;
     --color-neutral-900: #171717;
-  
-    /* Spacing */
+
+    --color-ink: #17231f;
+    --color-forest: #173a30;
+    --color-moss: #dce5d8;
+    --color-paper: #f5f4ee;
+    --color-paper-deep: #ebeae2;
+    --color-line: #d9d9cf;
+    --color-muted: #737a73;
+    --color-accent: #d5ef59;
+
     --spacing-xs: 0.25rem;
     --spacing-sm: 0.5rem;
     --spacing-md: 1rem;
@@ -30,18 +37,19 @@
     --spacing-xl: 2rem;
     --spacing-2xl: 3rem;
   
-    /* Border Radius */
     --radius-sm: 0.25rem;
     --radius-md: 0.5rem;
     --radius-lg: 1rem;
-  
-    /* Shadows */
+
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
     --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
-  
-    /* Transitions */
+
     --transition-fast: 150ms;
     --transition-normal: 250ms;
     --transition-slow: 350ms;
+
+    --font-body: 'DM Sans', 'Arial', sans-serif;
+    --font-display: 'Manrope', 'Arial', sans-serif;
+    --page-width: 1280px;
   }

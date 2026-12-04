@@ -4,7 +4,7 @@ import { getProductTimeline } from '../data/timeline';
 import { TimeMachine } from './TimeMachine';
 import { MUSEUM_PRODUCTS } from './museumProducts';
 import { ProductPanel } from './ProductPanel';
-import './museum.css';
+import { Reveal } from '@/components/ui/Reveal';
 
 const MuseumStage = lazy(() =>
   import('./MuseumStage').then(({ MuseumStage: Stage }) => ({ default: Stage }))
@@ -20,28 +20,36 @@ export function ProductMuseum() {
   const [keynoteMode, setKeynoteMode] = useState(false);
   const [timelineSelection, setTimelineSelection] = useState({
     productId: MUSEUM_PRODUCTS[0].id,
-    index: 2,
+    year: 2026,
   });
   const product = MUSEUM_PRODUCTS.find((item) => item.id === selectedId) ?? MUSEUM_PRODUCTS[0];
   const eras = getProductTimeline(product.id);
-  const eraIndex = timelineSelection.productId === product.id
-    ? Math.min(timelineSelection.index, eras.length - 1)
-    : 2;
+  const firstYear = eras[0].year;
+  const lastYear = eras[eras.length - 1].year;
+  const rawYear = timelineSelection.productId === product.id ? timelineSelection.year : 2026;
+  const year = Math.min(Math.max(rawYear, firstYear), lastYear);
+  const eraIndex = eras.reduce(
+    (nearest, era, index) =>
+      Math.abs(era.year - year) < Math.abs(eras[nearest].year - year) ? index : nearest,
+    0
+  );
   const era = eras[eraIndex];
   const previousEra = eraIndex > 0 ? eras[eraIndex - 1] : null;
   const style = { '--spot': era.accent } as CSSProperties;
   const productIndex = MUSEUM_PRODUCTS.findIndex((item) => item.id === product.id);
   const relatedProducts = MUSEUM_PRODUCTS.filter((item) => item.id !== product.id);
-  const selectEra = (index: number) => {
-    setTimelineSelection({ productId: product.id, index });
+  const selectYear = (nextYear: number) => {
+    setTimelineSelection({ productId: product.id, year: nextYear });
   };
 
   return (
     <main className="museum-page" style={style}>
       <header className="museum-intro">
-        <span className="museum-eyebrow"><span /> Collection permanente · 2046</span>
-        <h1>Salle Sport 2046</h1>
-        <p>Des objets conçus pour le mouvement. À observer sous tous les angles.</p>
+        <Reveal>
+          <span className="museum-eyebrow"><span /> Collection permanente · 2046</span>
+          <h1>Salle Sport 2046</h1>
+          <p>Des objets conçus pour le mouvement. À observer sous tous les angles.</p>
+        </Reveal>
       </header>
 
       {keynoteMode ? (
@@ -70,6 +78,7 @@ export function ProductMuseum() {
                       kind={product.kind}
                       images={product.images}
                       label={product.name}
+                      persistKey={`hall:${product.id}`}
                     />
                   </Suspense>
                   <div className="museum-floor-ring" aria-hidden="true" />
@@ -91,40 +100,44 @@ export function ProductMuseum() {
             />
           </section>
 
-          <TimeMachine
-            eras={eras}
-            currentIndex={eraIndex}
-            onSelect={selectEra}
-          />
+          <Reveal>
+            <TimeMachine
+              eras={eras}
+              year={year}
+              onSelectYear={selectYear}
+            />
+          </Reveal>
         </>
       )}
 
       <nav className="museum-selection" id="catalog" aria-label="Choisir une pièce">
-        <div className="selection-heading">
-          <span className="museum-eyebrow"><span /> Choisir une pièce</span>
-          <span className="selection-count">{MUSEUM_PRODUCTS.length} socles</span>
-        </div>
-        <div className="plinth-list">
-          {MUSEUM_PRODUCTS.map((item, index) => {
-            const selected = item.id === product.id;
-            return (
-              <button
-                className={`plinth-option${selected ? ' is-selected' : ''}`}
-                key={item.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setSelectedId(item.id)}
-              >
-                <span className="plinth-index">{String(index + 1).padStart(2, '0')}</span>
-                <span className="plinth-label">
-                  <span>{item.room}</span>
-                  <strong>{item.name}</strong>
-                </span>
-                <span className="plinth-indicator" style={{ '--spot': item.accent } as CSSProperties} />
-              </button>
-            );
-          })}
-        </div>
+        <Reveal>
+          <div className="selection-heading">
+            <span className="museum-eyebrow"><span /> Choisir une pièce</span>
+            <span className="selection-count">{MUSEUM_PRODUCTS.length} socles</span>
+          </div>
+          <div className="plinth-list">
+            {MUSEUM_PRODUCTS.map((item, index) => {
+              const selected = item.id === product.id;
+              return (
+                <button
+                  className={`plinth-option${selected ? ' is-selected' : ''}`}
+                  key={item.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setSelectedId(item.id)}
+                >
+                  <span className="plinth-index">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="plinth-label">
+                    <span>{item.room}</span>
+                    <strong>{item.name}</strong>
+                  </span>
+                  <span className="plinth-indicator" style={{ '--spot': item.accent } as CSSProperties} />
+                </button>
+              );
+            })}
+          </div>
+        </Reveal>
       </nav>
     </main>
   );

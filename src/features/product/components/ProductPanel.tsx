@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
+import { usePersistentState } from '@/hooks/usePersistentState';
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -48,8 +49,8 @@ export function ProductPanel({
   onStartKeynote,
   onSelectProduct,
 }: ProductPanelProps) {
-  const [selectedSize, setSelectedSize] = useState<SizeChoice>('all');
-  const [lotCount, setLotCount] = useState(1);
+  const [selectedSize, setSelectedSize] = usePersistentState<SizeChoice>(`panel:${product.id}:size`, 'all');
+  const [lotCount, setLotCount] = usePersistentState(`panel:${product.id}:lots`, 1);
   const [notice, setNotice] = useState('');
   const activeSize = selectedSize === 'all'
     ? product.sizes.find((size) => size.available) ?? product.sizes[0]

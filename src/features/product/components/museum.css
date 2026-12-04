@@ -146,7 +146,6 @@
   font-size: 10px;
   font-weight: 800;
   cursor: pointer;
-  transition: background 180ms ease, color 180ms ease;
 }
 
 .museum-stage-toggle button[aria-pressed='true'] {
@@ -214,8 +213,13 @@
 }
 
 .museum-photo-gallery {
+  display: flex;
   width: 100%;
-  margin-top: 12px;
+  height: calc(100% - 46px);
+  min-height: 400px;
+  margin-top: 8px;
+  flex: 1;
+  flex-direction: column;
   outline-offset: 5px;
 }
 
@@ -223,17 +227,18 @@
   position: relative;
   display: grid;
   min-height: 370px;
-  height: calc(100% - 90px);
+  height: auto;
+  flex: 1;
   overflow: hidden;
   place-items: center;
   border-radius: 16px;
-  background: #f4f4f4;
+  background: linear-gradient(180deg, #ececee 0%, #d5d7db 100%);
 }
 
 .museum-photo-main > img {
   width: 100%;
   height: 100%;
-  max-height: 70vh;
+  max-height: none;
   object-fit: contain;
   cursor: zoom-in;
   touch-action: none;
@@ -304,7 +309,7 @@
   padding: 3px;
   border: 1px solid transparent;
   border-radius: 9px;
-  background: #f4f4f4;
+  background: linear-gradient(180deg, #ececee 0%, #d5d7db 100%);
   cursor: pointer;
 }
 
@@ -611,11 +616,6 @@
 }
 
 .product-price {
-  margin: 0;
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: clamp(38px, 4.3vw, 55px);
-  font-weight: 800;
-  letter-spacing: -0.065em;
   line-height: 1;
 }
 
@@ -1087,7 +1087,7 @@
   width: 58px;
   height: 52px;
   border-radius: 6px;
-  background: #f4f4f4;
+  background: linear-gradient(180deg, #ececee 0%, #d5d7db 100%);
   object-fit: contain;
 }
 
@@ -1641,7 +1641,6 @@
 
 .museum-canvas-wrap.is-dissolving .museum-canvas {
   opacity: 0;
-  filter: blur(5px);
   transform: scale(0.94);
 }
 
@@ -2276,16 +2275,6 @@
   line-height: 1.55;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
 .museum-selection {
   width: min(100%, 1280px);
   margin: clamp(48px, 7vw, 86px) auto 0;
@@ -2748,4 +2737,82 @@
 
 @keyframes museum-pulse {
   to { transform: scale(1.2); opacity: 0.6; }
+}
+
+.museum-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.museum-page::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(220px circle at 12% 8%, color-mix(in srgb, var(--spot) 22%, transparent), transparent 70%),
+    radial-gradient(320px circle at 88% 24%, color-mix(in srgb, var(--spot) 16%, transparent), transparent 72%),
+    radial-gradient(280px circle at 68% 94%, color-mix(in srgb, var(--spot) 14%, transparent), transparent 70%);
+  content: '';
+  filter: blur(6px);
+  opacity: 0.7;
+  pointer-events: none;
+  animation: museum-ambient 18s ease-in-out infinite alternate;
+}
+
+@keyframes museum-ambient {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2%, -1.5%, 0) scale(1.06); }
+  100% { transform: translate3d(-2%, 1.5%, 0) scale(1.03); }
+}
+
+.museum-floor-ring {
+  animation: museum-ring 4.6s ease-in-out infinite;
+}
+
+@keyframes museum-ring {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.9; }
+}
+
+.plinth-option:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.purchase-actions button {
+  position: relative;
+  overflow: hidden;
+}
+
+.purchase-actions button::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 32%, rgb(255 255 255 / 32%) 50%, transparent 68%);
+  content: '';
+  transform: translateX(-130%);
+  transition: transform 620ms ease;
+}
+
+.purchase-actions button:hover::after {
+  transform: translateX(130%);
+}
+
+.time-machine-play,
+.keynote-launch-trigger,
+.vision-generate-button {
+  transition: transform 160ms ease, background 160ms ease, color 160ms ease,
+    border-color 160ms ease, opacity 160ms ease;
+}
+
+.time-machine-play:hover:not(:disabled),
+.keynote-launch-trigger:hover,
+.vision-generate-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.museum-stage-toggle button {
+  transition: background 180ms ease, color 180ms ease, transform 140ms ease;
+}
+
+.museum-stage-toggle button:active:not(:disabled) {
+  transform: scale(0.96);
 }

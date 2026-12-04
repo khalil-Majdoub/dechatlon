@@ -4,8 +4,8 @@ import { getEraStatusLabel } from '../data/timeline';
 
 interface TimeMachineProps {
   eras: Era[];
-  currentIndex: number;
-  onSelect: (index: number) => void;
+  year: number;
+  onSelectYear: (year: number) => void;
 }
 
 function usePrefersReducedMotion(): boolean {
@@ -22,36 +22,53 @@ function usePrefersReducedMotion(): boolean {
   return reducedMotion;
 }
 
-function getEraValueText(era: Era): string {
-  if (era.kind === 'actuel') return `Année ${era.year}, produit actuel`;
-  if (era.kind === 'archive') return `Année ${era.year}, archive illustrative`;
-  return `Année ${era.year}, vision 2046 imaginée`;
+function getNearestEraIndex(eras: Era[], year: number): number {
+  return eras.reduce(
+    (nearest, era, index) =>
+      Math.abs(era.year - year) < Math.abs(eras[nearest].year - year) ? index : nearest,
+    0
+  );
 }
 
-export function TimeMachine({ eras, currentIndex, onSelect }: TimeMachineProps) {
+function getEraValueText(era: Era, year: number): string {
+  if (era.kind === 'actuel') return `Année ${year}, produit actuel`;
+  if (era.kind === 'archive') return `Année ${year}, archive illustrative`;
+  return `Année ${year}, vision 2046 imaginée`;
+}
+
+export function TimeMachine({ eras, year, onSelectYear }: TimeMachineProps) {
   const reducedMotion = usePrefersReducedMotion();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const isPaused = isHovered || isFocused;
 
+  const firstYear = eras[0].year;
+  const lastYear = eras[eras.length - 1].year;
+  const currentIndex = getNearestEraIndex(eras, year);
+  const currentEra = eras[currentIndex];
+
   useEffect(() => {
     if (!isPlaying || isPaused || reducedMotion) return undefined;
     const timer = window.setInterval(() => {
-      onSelect((currentIndex + 1) % eras.length);
+      const nextIndex = (currentIndex + 1) % eras.length;
+      onSelectYear(eras[nextIndex].year);
     }, 2500);
     return () => window.clearInterval(timer);
-  }, [currentIndex, eras.length, isPaused, isPlaying, onSelect, reducedMotion]);
+  }, [currentIndex, eras, isPaused, isPlaying, onSelectYear, reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion) setIsPlaying(false);
   }, [reducedMotion]);
 
+  const selectYear = (nextYear: number) => {
+    setIsPlaying(false);
+    onSelectYear(nextYear);
+  };
   const selectEra = (index: number) => {
     setIsPlaying(false);
-    onSelect(index);
+    onSelectYear(eras[index].year);
   };
-  const currentEra = eras[currentIndex];
 
   if (!currentEra) return null;
 
@@ -90,20 +107,20 @@ export function TimeMachine({ eras, currentIndex, onSelect }: TimeMachineProps) 
           id="era-range"
           className="time-machine-range"
           type="range"
-          min={0}
-          max={eras.length - 1}
+          min={firstYear}
+          max={lastYear}
           step={1}
-          value={currentIndex}
-          aria-valuetext={getEraValueText(currentEra)}
-          onChange={(event) => selectEra(Number(event.target.value))}
+          value={year}
+          aria-valuetext={getEraValueText(currentEra, year)}
+          onChange={(event) => selectYear(Number(event.target.value))}
         />
         <div className="time-machine-years" role="group" aria-label="Choisir une époque">
           {eras.map((era, index) => (
             <button
-              className={`time-machine-year${index === currentIndex ? ' is-selected' : ''}`}
+              className={`time-machine-year${era.year === currentEra.year ? ' is-selected' : ''}`}
               key={era.year}
               type="button"
-              aria-pressed={index === currentIndex}
+              aria-pressed={era.year === currentEra.year}
               aria-label={`${era.year}, ${getEraStatusLabel(era)}`}
               onClick={() => selectEra(index)}
             >
@@ -115,8 +132,8 @@ export function TimeMachine({ eras, currentIndex, onSelect }: TimeMachineProps) 
       </div>
       <p className="time-machine-status" aria-live="polite">
         {isPlaying && !isPaused
-          ? `Lecture en cours · ${currentEra.year}`
-          : `${currentEra.year} · ${getEraStatusLabel(currentEra)}`}
+          ? `Lecture en cours · ${year}`
+          : `${year} · ${getEraStatusLabel(currentEra)}`}
       </p>
     </section>
   );

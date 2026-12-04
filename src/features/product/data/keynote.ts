@@ -82,7 +82,7 @@ export const BIKE_DRIVE_MODES: KeynoteDriveMode<BikeDriveModeId>[] = [
   {
     id: 'air',
     label: 'Air',
-    accent: '#d9acff',
+    accent: '#4ca8e6',
     metrics: [
       { label: 'Vitesse', value: 64, unit: 'km/h', progress: 64 },
       { label: 'Altitude', value: 1200, unit: 'm', progress: 100 },
@@ -100,7 +100,7 @@ export const SOCK_RELEASE_NOTES: KeynoteReleaseNote[] = [
 
 export const BIKE_RELEASE_NOTES: KeynoteReleaseNote[] = [
   { version: 'v1.0', note: 'Une géométrie gravel pensée pour quitter la route.' },
-  { version: 'v2.0', note: 'Le mode Air prend son envol — dans cette vision.' },
+  { version: 'v2.0', note: 'Le mode Air prend son envol — comme un Tesla volant.' },
   { version: 'v2.1', note: 'Atterrissage doux, même sur les chemins de terre.' },
 ];
 

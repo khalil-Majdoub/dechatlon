@@ -7,14 +7,19 @@ export type MuseumProduct = Product & {
   room: string;
 };
 
+const socks = toProduct(socksData);
+const bike = toProduct(bikeData);
+
 export const MUSEUM_PRODUCTS: MuseumProduct[] = [
   {
-    ...toProduct(socksData),
+    ...socks,
+    images: ['/studio/chaussettes.jpg'],
     accent: '#0082c3',
     room: 'Salle Textile',
   },
   {
-    ...toProduct(bikeData),
+    ...bike,
+    images: ['/studio/velo.jpg'],
     accent: '#b66b3c',
     room: 'Salle Gravel',
   },
