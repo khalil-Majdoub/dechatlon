@@ -1,12 +1,12 @@
 import { Routes, Route } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { ProductExperience } from '@/features/product/components/ProductExperience';
+import { ProductMuseum } from '@/features/product/components/ProductMuseum';
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<MainLayout />}>
-        <Route index element={<ProductExperience />} />
+        <Route index element={<ProductMuseum />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

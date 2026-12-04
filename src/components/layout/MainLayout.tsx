@@ -1,11 +1,23 @@
-import { useState } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
 export function MainLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { hash, pathname } = useLocation();
 
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    if (!hash) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [hash, pathname]);
 
   return (
     <div className="app-shell">
@@ -21,8 +33,7 @@ export function MainLayout() {
           </Link>
           <div className={`nav-links${menuOpen ? ' is-open' : ''}`} id="primary-menu">
             <a href="/#catalog" onClick={closeMenu}>Explorer</a>
-            <a href="/#profile" onClick={closeMenu}>Votre pratique</a>
-            <a href="/#esprit" onClick={closeMenu}>Notre esprit</a>
+            <a href="/#hall" onClick={closeMenu}>La salle</a>
             <Link to="/about" onClick={closeMenu}>À propos</Link>
             <a className="nav-cta" href="/#catalog" onClick={closeMenu}>
               Trouver mon essentiel <span aria-hidden="true">↗</span>
@@ -57,7 +68,7 @@ export function MainLayout() {
           <div className="footer-links">
             <span>À découvrir</span>
             <a href="/#catalog">La sélection</a>
-            <a href="/#profile">Votre pratique</a>
+            <a href="/#hall">La salle</a>
             <Link to="/about">À propos du projet</Link>
           </div>
           <a className="back-to-top" href="#root" aria-label="Retour en haut de page">
